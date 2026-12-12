@@ -56,6 +56,14 @@
         "to": "app/scripts/discovery.mjs"
       },
       {
+        "from": "../scripts/parse-version.mjs",
+        "to": "app/scripts/parse-version.mjs"
+      },
+      {
+        "from": "../VERSION",
+        "to": "app/VERSION"
+      },
+      {
         "from": "../public",
         "to": "app/public"
       },

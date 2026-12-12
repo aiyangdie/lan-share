@@ -25,7 +25,8 @@ try {
 } catch { /* dev fallback */ }
 
 const PORT = Number(process.env.PORT || runtimeSettings.port)
-const HOST = '0.0.0.0'
+const loopbackOnly = process.env.LANSHARE_LOOPBACK_ONLY === '1'
+const HOST = loopbackOnly ? '127.0.0.1' : '0.0.0.0'
 
 /** 最近连入的手机/平板（LAN 会话，仅内存） */
 const clientSessions = new Map()
@@ -249,6 +250,7 @@ function isIPv4(ni) {
 }
 
 function getLanIpSync() {
+  if (loopbackOnly) return '127.0.0.1'
   for (const list of Object.values(os.networkInterfaces())) {
     for (const ni of list || []) {
       if (isIPv4(ni) && !ni.internal && /^192\.168\.|^10\.|^172\.(1[6-9]|2\d|3[01])\./.test(ni.address)) {
@@ -548,7 +550,7 @@ const server = http.createServer(async (req, res) => {
   }
 })
 
-const discovery = startDiscovery({
+const discovery = loopbackOnly ? { getPeers: () => [] } : startDiscovery({
   port: PORT,
   version: VERSION,
   getIp: getLanIpSync,

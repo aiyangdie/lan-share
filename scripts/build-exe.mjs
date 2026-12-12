@@ -2,6 +2,7 @@
 /**
  * Windows portable: LanShare.exe launcher + bundled node.exe
  */
+import { stageRuntime } from './stage-runtime.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -36,16 +37,6 @@ function download(url, dest) {
   })
 }
 
-function cpDir(src, dest) {
-  ensureDir(dest)
-  for (const name of fs.readdirSync(src)) {
-    const s = path.join(src, name)
-    const d = path.join(dest, name)
-    if (fs.statSync(s).isDirectory()) cpDir(s, d)
-    else fs.copyFileSync(s, d)
-  }
-}
-
 console.log(`\n=== Windows Portable + EXE v${version} ===\n`)
 
 ensureDir(cache)
@@ -62,15 +53,7 @@ if (fs.existsSync(stage)) fs.rmSync(stage, { recursive: true, force: true })
 ensureDir(path.join(stage, 'node'))
 fs.copyFileSync(nodeExeCached, path.join(stage, 'node', 'node.exe'))
 
-for (const item of ['server.mjs', 'package.json', 'LICENSE', 'VERSION']) {
-  fs.copyFileSync(path.join(ROOT, item), path.join(stage, item))
-}
-cpDir(path.join(ROOT, 'node_modules'), path.join(stage, 'node_modules'))
-cpDir(path.join(ROOT, 'public'), path.join(stage, 'public'))
-cpDir(path.join(ROOT, 'mobile-app'), path.join(stage, 'mobile-app'))
-cpDir(path.join(ROOT, 'admin'), path.join(stage, 'admin'))
-ensureDir(path.join(stage, 'shared'))
-ensureDir(path.join(stage, 'uploads'))
+stageRuntime(ROOT, stage)
 
 fs.writeFileSync(path.join(stage, '使用说明.txt'), `LanShare v${version} — Windows 电脑版
 ==========================================

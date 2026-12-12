@@ -2,6 +2,7 @@
 /**
  * Build all release packages — NEVER deletes old versions in archive/
  */
+import { stageRuntime } from './stage-runtime.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -114,15 +115,10 @@ const serverStage = path.join(RELEASES, '.stage-server')
 if (fs.existsSync(serverStage)) fs.rmSync(serverStage, { recursive: true, force: true })
 ensureDir(serverStage)
 
-for (const f of ['server.mjs', 'package.json', 'package-lock.json', 'LICENSE', 'README.md', 'README.zh-CN.md', 'VERSION', 'CHANGELOG.md']) {
-  copyFile(path.join(ROOT, f), path.join(serverStage, f))
+stageRuntime(ROOT, serverStage)
+for (const file of ['README.md', 'README.zh-CN.md', 'CHANGELOG.md']) {
+  copyFile(path.join(ROOT, file), path.join(serverStage, file))
 }
-copyDir(path.join(ROOT, 'node_modules'), path.join(serverStage, 'node_modules'))
-copyDir(path.join(ROOT, 'public'), path.join(serverStage, 'public'))
-copyDir(path.join(ROOT, 'mobile-app'), path.join(serverStage, 'mobile-app'))
-copyDir(path.join(ROOT, 'admin'), path.join(serverStage, 'admin'))
-ensureDir(path.join(serverStage, 'shared'))
-ensureDir(path.join(serverStage, 'uploads'))
 
 writeFile(path.join(serverStage, 'start-server.bat'), `@echo off
 chcp 65001 >nul
